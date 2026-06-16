@@ -1,0 +1,25 @@
+<section class="profile-page">
+  @if (user(); as currentUser) {
+    <div class="profile-panel">
+      <p class="eyebrow">User profile</p>
+      <h1>{{ currentUser.name }}</h1>
+      <dl>
+        <div>
+          <dt>Email</dt>
+          <dd>{{ currentUser.email }}</dd>
+        </div>
+        <div>
+          <dt>Created</dt>
+          <dd>{{ currentUser.createdAt }}</dd>
+        </div>
+      </dl>
+      <button type="button" (click)="logout()">Logout</button>
+    </div>
+  } @else {
+    <div class="profile-panel">
+      <p class="eyebrow">User profile</p>
+      <h1>No active session</h1>
+      <a routerLink="/auth/login">Login or register</a>
+    </div>
+  }
+</section>

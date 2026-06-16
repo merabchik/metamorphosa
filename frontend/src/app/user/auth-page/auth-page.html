@@ -1,0 +1,78 @@
+<section class="auth-page">
+  <div class="auth-panel">
+    <div class="intro">
+      <p class="eyebrow">Metamorphosa</p>
+      <h1>{{ title() }}</h1>
+    </div>
+
+    <div class="mode-tabs" aria-label="Authentication mode">
+      <button type="button" [class.active]="mode() === 'login'" (click)="setMode('login')">
+        Login
+      </button>
+      <button type="button" [class.active]="mode() === 'register'" (click)="setMode('register')">
+        Register
+      </button>
+      <button type="button" [class.active]="mode() === 'forgot'" (click)="setMode('forgot')">
+        Forgot
+      </button>
+    </div>
+
+    <form [formGroup]="authForm" (ngSubmit)="submit()">
+      @if (mode() === 'register') {
+        <label>
+          Name
+          <input type="text" formControlName="name" autocomplete="name" />
+        </label>
+      }
+
+      @if (mode() !== 'reset') {
+        <label>
+          Email
+          <input type="email" formControlName="email" autocomplete="email" />
+        </label>
+      }
+
+      @if (mode() === 'reset') {
+        <label>
+          Reset token
+          <input type="text" formControlName="token" autocomplete="one-time-code" />
+        </label>
+      }
+
+      @if (mode() !== 'forgot') {
+        <label>
+          Password
+          <input
+            type="password"
+            formControlName="password"
+            [autocomplete]="mode() === 'login' ? 'current-password' : 'new-password'"
+          />
+        </label>
+      }
+
+      @if (message()) {
+        <p class="message">{{ message() }}</p>
+      }
+
+      @if (resetToken()) {
+        <p class="token">{{ resetToken() }}</p>
+      }
+
+      @if (error()) {
+        <p class="error">{{ error() }}</p>
+      }
+
+      <button class="submit" type="submit" [disabled]="loading()">
+        {{ loading() ? 'Please wait...' : title() }}
+      </button>
+    </form>
+
+    @if (mode() === 'reset') {
+      <button class="link-button" type="button" (click)="setMode('forgot')">
+        Request another reset token
+      </button>
+    }
+
+    <a routerLink="/profile">Open profile</a>
+  </div>
+</section>
