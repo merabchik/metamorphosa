@@ -1,26 +1,24 @@
 import { ConflictException, Injectable } from '@nestjs/common';
-import { createHash, pbkdf2Sync, randomBytes, randomUUID } from 'crypto';
-import { PublicUser, User } from './user.entity';
+import { pbkdf2Sync, randomBytes } from 'crypto';
+import { PublicUser, UserEntity } from './user.entity';
 
 @Injectable()
 export class UsersService {
-  private readonly users = new Map<string, User>();
+  private readonly users = new Map<string, UserEntity>();
   private readonly emailIndex = new Map<string, string>();
 
   create(name: string, email: string, password: string): PublicUser {
     const normalizedEmail = this.normalizeEmail(email);
 
     if (this.emailIndex.has(normalizedEmail)) {
-      throw new ConflictException('User with this email already exists');
+      throw new ConflictException('ამ ელ. ფოსტით მომხმარებელი უკვე არსებობს');
     }
 
-    const user: User = {
-      id: randomUUID(),
+    const user = UserEntity.create({
       name: name.trim(),
       email: normalizedEmail,
       passwordHash: this.hashPassword(password),
-      createdAt: new Date().toISOString(),
-    };
+    });
 
     this.users.set(user.id, user);
     this.emailIndex.set(user.email, user.id);
@@ -28,7 +26,7 @@ export class UsersService {
     return this.toPublicUser(user);
   }
 
-  findByEmail(email: string): User | undefined {
+  findByEmail(email: string): UserEntity | undefined {
     const userId = this.emailIndex.get(this.normalizeEmail(email));
     return userId ? this.users.get(userId) : undefined;
   }
@@ -38,7 +36,7 @@ export class UsersService {
     return user ? this.toPublicUser(user) : undefined;
   }
 
-  verifyPassword(user: User, password: string): boolean {
+  verifyPassword(user: UserEntity, password: string): boolean {
     const [salt, storedHash] = user.passwordHash.split(':');
     const hash = pbkdf2Sync(password, salt, 100000, 64, 'sha512').toString('hex');
     return storedHash === hash;
@@ -51,7 +49,7 @@ export class UsersService {
       return undefined;
     }
 
-    user.passwordHash = this.hashPassword(password);
+    user.updatePasswordHash(this.hashPassword(password));
     return this.toPublicUser(user);
   }
 
@@ -65,8 +63,7 @@ export class UsersService {
     return email.trim().toLowerCase();
   }
 
-  private toPublicUser(user: User): PublicUser {
-    const { passwordHash: _passwordHash, ...publicUser } = user;
-    return publicUser;
+  private toPublicUser(user: UserEntity): PublicUser {
+    return user.toPublic();
   }
 }

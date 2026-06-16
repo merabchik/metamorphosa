@@ -5,43 +5,43 @@
       <h1>{{ title() }}</h1>
     </div>
 
-    <div class="mode-tabs" aria-label="Authentication mode">
+    <div class="mode-tabs" aria-label="ავტორიზაციის რეჟიმი">
       <button type="button" [class.active]="mode() === 'login'" (click)="setMode('login')">
-        Login
+        შესვლა
       </button>
       <button type="button" [class.active]="mode() === 'register'" (click)="setMode('register')">
-        Register
+        რეგისტრაცია
       </button>
       <button type="button" [class.active]="mode() === 'forgot'" (click)="setMode('forgot')">
-        Forgot
+        აღდგენა
       </button>
     </div>
 
     <form [formGroup]="authForm" (ngSubmit)="submit()">
       @if (mode() === 'register') {
         <label>
-          Name
+          სახელი
           <input type="text" formControlName="name" autocomplete="name" />
         </label>
       }
 
       @if (mode() !== 'reset') {
         <label>
-          Email
+          ელ. ფოსტა
           <input type="email" formControlName="email" autocomplete="email" />
         </label>
       }
 
       @if (mode() === 'reset') {
         <label>
-          Reset token
+          აღდგენის კოდი
           <input type="text" formControlName="token" autocomplete="one-time-code" />
         </label>
       }
 
       @if (mode() !== 'forgot') {
         <label>
-          Password
+          პაროლი
           <input
             type="password"
             formControlName="password"
@@ -63,16 +63,16 @@
       }
 
       <button class="submit" type="submit" [disabled]="loading()">
-        {{ loading() ? 'Please wait...' : title() }}
+        {{ loading() ? 'გთხოვთ, დაელოდოთ...' : title() }}
       </button>
     </form>
 
     @if (mode() === 'reset') {
       <button class="link-button" type="button" (click)="setMode('forgot')">
-        Request another reset token
+        ახალი აღდგენის კოდის მოთხოვნა
       </button>
     }
 
-    <a routerLink="/profile">Open profile</a>
+    <a routerLink="/profile">პროფილის გახსნა</a>
   </div>
 </section>

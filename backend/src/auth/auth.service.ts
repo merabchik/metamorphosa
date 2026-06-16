@@ -39,14 +39,14 @@ export class AuthService {
     const user = this.usersService.findByEmail(dto.email ?? '');
 
     if (!user || !this.usersService.verifyPassword(user, dto.password ?? '')) {
-      throw new UnauthorizedException('Invalid email or password');
+      throw new UnauthorizedException('ელ. ფოსტა ან პაროლი არასწორია');
     }
 
     const token = this.createSession(user.id);
     const publicUser = this.usersService.findById(user.id);
 
     if (!publicUser) {
-      throw new UnauthorizedException('Invalid email or password');
+      throw new UnauthorizedException('ელ. ფოსტა ან პაროლი არასწორია');
     }
 
     return { user: publicUser, token };
@@ -57,7 +57,7 @@ export class AuthService {
     const user = this.usersService.findById(userId);
 
     if (!user) {
-      throw new UnauthorizedException('Invalid session');
+      throw new UnauthorizedException('სესია არასწორია ან ვადაგასულია');
     }
 
     return user;
@@ -67,7 +67,7 @@ export class AuthService {
     const user = this.usersService.findByEmail(dto.email ?? '');
 
     if (!user) {
-      throw new NotFoundException('User with this email was not found');
+      throw new NotFoundException('ამ ელ. ფოსტით მომხმარებელი ვერ მოიძებნა');
     }
 
     const resetToken = this.createToken();
@@ -77,27 +77,27 @@ export class AuthService {
     });
 
     return {
-      message: 'Password reset token was generated',
+      message: 'პაროლის აღდგენის კოდი გენერირებულია',
       resetToken,
     };
   }
 
   resetPassword(dto: ResetPasswordDto): { user: PublicUser; token: string } {
     if (!dto.password || dto.password.length < 8) {
-      throw new BadRequestException('Password must be at least 8 characters long');
+      throw new BadRequestException('პაროლი უნდა შეიცავდეს მინიმუმ 8 სიმბოლოს');
     }
 
     const reset = this.passwordResets.get(dto.token ?? '');
 
     if (!reset || reset.expiresAt < Date.now()) {
-      throw new BadRequestException('Reset token is invalid or expired');
+      throw new BadRequestException('აღდგენის კოდი არასწორია ან ვადაგასულია');
     }
 
     this.passwordResets.delete(dto.token);
     const user = this.usersService.updatePassword(reset.userId, dto.password);
 
     if (!user) {
-      throw new BadRequestException('Reset token is invalid or expired');
+      throw new BadRequestException('აღდგენის კოდი არასწორია ან ვადაგასულია');
     }
 
     const token = this.createSession(user.id);
@@ -106,15 +106,15 @@ export class AuthService {
 
   private validateRegistration(dto: RegisterDto): void {
     if (!dto.name?.trim()) {
-      throw new BadRequestException('Name is required');
+      throw new BadRequestException('სახელი სავალდებულოა');
     }
 
     if (!dto.email?.includes('@')) {
-      throw new BadRequestException('Valid email is required');
+      throw new BadRequestException('სწორი ელ. ფოსტა სავალდებულოა');
     }
 
     if (!dto.password || dto.password.length < 8) {
-      throw new BadRequestException('Password must be at least 8 characters long');
+      throw new BadRequestException('პაროლი უნდა შეიცავდეს მინიმუმ 8 სიმბოლოს');
     }
   }
 
@@ -122,7 +122,7 @@ export class AuthService {
     const session = this.sessions.get(token);
 
     if (!session || session.expiresAt < Date.now()) {
-      throw new UnauthorizedException('Invalid session');
+      throw new UnauthorizedException('სესია არასწორია ან ვადაგასულია');
     }
 
     return session.userId;

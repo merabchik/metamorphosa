@@ -1,25 +1,25 @@
 <section class="profile-page">
   @if (user(); as currentUser) {
     <div class="profile-panel">
-      <p class="eyebrow">User profile</p>
+      <p class="eyebrow">მომხმარებლის პროფილი</p>
       <h1>{{ currentUser.name }}</h1>
       <dl>
         <div>
-          <dt>Email</dt>
+          <dt>ელ. ფოსტა</dt>
           <dd>{{ currentUser.email }}</dd>
         </div>
         <div>
-          <dt>Created</dt>
+          <dt>შექმნის თარიღი</dt>
           <dd>{{ currentUser.createdAt }}</dd>
         </div>
       </dl>
-      <button type="button" (click)="logout()">Logout</button>
+      <button type="button" (click)="logout()">გასვლა</button>
     </div>
   } @else {
     <div class="profile-panel">
-      <p class="eyebrow">User profile</p>
-      <h1>No active session</h1>
-      <a routerLink="/auth/login">Login or register</a>
+      <p class="eyebrow">მომხმარებლის პროფილი</p>
+      <h1>აქტიური სესია არ არის</h1>
+      <a routerLink="/auth/login">შესვლა ან რეგისტრაცია</a>
     </div>
   }
 </section>

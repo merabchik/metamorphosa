@@ -25,13 +25,13 @@ export class AuthPage {
   readonly title = computed(() => {
     switch (this.mode()) {
       case 'register':
-        return 'Create account';
+        return 'ანგარიშის შექმნა';
       case 'forgot':
-        return 'Recover password';
+        return 'პაროლის აღდგენა';
       case 'reset':
-        return 'Set new password';
+        return 'ახალი პაროლის დაყენება';
       default:
-        return 'Sign in';
+        return 'შესვლა';
     }
   });
 
@@ -74,7 +74,7 @@ export class AuthPage {
     }
 
     if (this.authForm.invalid || (this.mode() === 'register' && !this.authForm.value.name?.trim())) {
-      this.error.set('Please fill all required fields correctly.');
+      this.error.set('გთხოვთ, სწორად შეავსოთ ყველა სავალდებულო ველი.');
       return;
     }
 
@@ -103,7 +103,7 @@ export class AuthPage {
     const email = this.authForm.getRawValue().email;
 
     if (!email) {
-      this.error.set('Email is required.');
+      this.error.set('ელ. ფოსტა სავალდებულოა.');
       return;
     }
 
@@ -112,7 +112,7 @@ export class AuthPage {
       next: (response) => {
         this.resetToken.set(response.resetToken);
         this.authForm.patchValue({ token: response.resetToken });
-        this.message.set('Reset token generated. Use it below to set a new password.');
+        this.message.set('აღდგენის კოდი გენერირებულია. გამოიყენეთ ქვემოთ ახალი პაროლის დასაყენებლად.');
         this.mode.set('reset');
       },
       error: (err) => this.handleError(err),
@@ -124,7 +124,7 @@ export class AuthPage {
     const value = this.authForm.getRawValue();
 
     if (!value.token || !value.password || value.password.length < 8) {
-      this.error.set('Reset token and a password with at least 8 characters are required.');
+      this.error.set('საჭიროა აღდგენის კოდი და მინიმუმ 8 სიმბოლოიანი პაროლი.');
       return;
     }
 
@@ -145,7 +145,7 @@ export class AuthPage {
       err.error !== null &&
       'message' in err.error
         ? String(err.error.message)
-        : 'Request failed. Please try again.';
+        : 'მოთხოვნა ვერ შესრულდა. გთხოვთ, სცადოთ თავიდან.';
 
     this.error.set(message);
     this.loading.set(false);

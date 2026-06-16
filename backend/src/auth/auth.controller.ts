@@ -35,7 +35,7 @@ export class AuthController {
     const [scheme, token] = authorization?.split(' ') ?? [];
 
     if (scheme !== 'Bearer' || !token) {
-      throw new UnauthorizedException('Missing bearer token');
+      throw new UnauthorizedException('ავტორიზაციის ტოკენი არ არის მითითებული');
     }
 
     return token;
